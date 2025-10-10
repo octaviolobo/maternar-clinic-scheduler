@@ -10,9 +10,13 @@ function HomePage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [services, setServices] = useState([]);
-  const API_URL = process.env.REACT_APP_API_URL;
+  
 
   useEffect(() => {
+    const API_URL = process.env.REACT_APP_API_URL;
+    console.log("🌍 NODE_ENV:", process.env.NODE_ENV);
+    console.log("🛰️ API base URL:", process.env.REACT_APP_API_URL);
+    console.log("🔎 All env vars:", process.env); // Debugging line
     axios.get(`${API_URL}/api/v1/services`)
       .then(res => setServices(res.data));
   }, []);
