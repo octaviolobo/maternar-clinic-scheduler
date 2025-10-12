@@ -12,6 +12,7 @@ function AdminAppointmentsPage() {
 
   // Fetch guest appointments 00
   useEffect(() => {
+    const API_URL = process.env.REACT_APP_API_URL;
     if (!user || user.user_type !== 'admin') return;
     if (!API_URL) {
       console.error('API_URL is not defined');

@@ -14,7 +14,7 @@ function AdminDashboard() {
   const navigate = useNavigate();
   const [events, setEvents] = useState([]);
   const [resources, setResources] = useState([]);
-  const API_URL = process.env.REACT_APP_API_URL;
+  
 
   useEffect(() => {
     if (user && user.user_type !== 'admin') {
@@ -22,7 +22,7 @@ function AdminDashboard() {
     }
     if (user && user.user_type === 'admin') {
       const token = localStorage.getItem('token');
-
+      const API_URL = process.env.REACT_APP_API_URL;
       axios.get(`${API_URL}/api/v1/users`, {
         headers: { Authorization: `Bearer ${token}` }
       }).then(res => {

@@ -3,6 +3,7 @@ import axios from 'axios';
 import './Bookappointment.css';
 import Navbar from '../components/navbar';
 
+
 function GuestAppointmentPage() {
     const [services, setServices] = useState([]);
     const [doctors, setDoctors] = useState([]);
@@ -14,9 +15,10 @@ function GuestAppointmentPage() {
     const [guestEmail, setGuestEmail] = useState('');
     const [guestPhone, setGuestPhone] = useState('');
     const [msg, setMsg] = useState('');
-    const API_URL = process.env.REACT_APP_API_URL;
+    
 
     useEffect(() => {
+        const API_URL = process.env.REACT_APP_API_URL;
         axios.get(`${API_URL}/api/v1/services`).then(res => setServices(res.data));
         axios.get(`${API_URL}/api/v1/users`).then(res => {
             setDoctors(res.data.filter(u => u.user_type === 'doctor'));
@@ -31,6 +33,7 @@ function GuestAppointmentPage() {
             return;
         }
         try {
+            const API_URL = process.env.REACT_APP_API_URL;
             await axios.post(`${API_URL}/api/v1/guest_appointments`, {
                 guest_name: guestName,
                 guest_email: guestEmail,

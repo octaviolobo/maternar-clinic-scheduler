@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
 import './navbar.css';
+import logo from './maternar-transparente.png';
 
 function Navbar() {
   const { user, logout } = useAuth();
@@ -9,8 +10,7 @@ function Navbar() {
   return (
     <nav className="main-navbar">
       <div className="navbar-left" onClick={() => navigate('/')}>
-        <span className="logo-box">M</span>
-        <span className="navbar-title">Maternar</span>
+        <img src={logo} alt="Maternar Logo" className="logo-image" />
       </div>
       <div className="navbar-links">
         

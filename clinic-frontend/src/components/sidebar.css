@@ -13,9 +13,10 @@
 .sidebar-logo {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
   cursor: pointer;
-  margin-bottom: 0;
+  margin-bottom: 1.5rem;
+  
 }
 
 .logo-box {
@@ -29,12 +30,14 @@
   justify-content: center;
   font-weight: bold;
   font-size: 1.4rem;
+ margin-left: 5px;
 }
 
 .sidebar-title {
   font-size: 1.2rem;
   font-weight: 700;
   color: #22223b;
+  
 }
 
 .sidebar-nav {
@@ -80,6 +83,8 @@
   padding: 0.5rem;
   border-radius: 4px;
   transition: background 0.2s ease;
+  ;
+   /* Above sidebar */
 }
 .toggle-btn:hover {
   background: #f7f8fa;
@@ -104,6 +109,11 @@
   align-items: center;
   margin-bottom: 40px
 }
+.sidebar-logo .logo-image {
+  width: 120px; /* Adjust as needed */
+  height: auto;
+  object-fit: contain;
+}
 
 @media (max-width: 1023px) {
   .toggle-btn.external {
@@ -119,7 +129,9 @@
   .toggle-btn.internal {
     display: block; /* Show close button inside sidebar */
   }
+  
 }
+
 
 /* Larger screens: sidebar always visible */
 @media (min-width: 1024px) {

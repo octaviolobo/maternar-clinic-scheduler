@@ -7,10 +7,11 @@ function AppointmentsPage() {
   const { user } = useAuth();
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
-  const API_URL = process.env.REACT_APP_API_URL;
+  
 
 
   useEffect(() => {
+    const API_URL = process.env.REACT_APP_API_URL;
     if (!user) return;
     const token = localStorage.getItem('token');
     axios.get(`${API_URL}/api/v1/appointments`, {
@@ -31,6 +32,7 @@ function AppointmentsPage() {
     if (!window.confirm('Tem certeza que deseja cancelar esta consulta?')) return;
     const token = localStorage.getItem('token');
     try {
+      const API_URL = process.env.REACT_APP_API_URL;
       await axios.delete(`${API_URL}/api/v1/appointments/${appointment_id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });

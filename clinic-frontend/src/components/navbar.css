@@ -60,7 +60,7 @@ body {
 }
 
 .navbar-links {
-  display: flex;
+  display: none;
   gap: 12px;
 }
 
@@ -80,4 +80,14 @@ body {
 .navbar-links button:hover {
   background: #f7f8fa;
   color: #1d4ed8;
+}
+.navbar-left .logo-image {
+  width: 120px; /* Adjust as needed */
+  height: auto;
+  object-fit: contain;
+}
+@media (max-width: 1080px) {
+  .navbar-links {
+    display: none; /* Hide links on small screens */
+  }
 }

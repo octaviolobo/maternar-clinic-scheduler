@@ -1,10 +1,11 @@
 import { useNavigate } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
 import { useEffect, useState } from 'react';
-import axios from 'axios';
+
 import './HomePage.css';
 import Sidebar from '../components/sidebar';
 import Navbar from '../components/navbar';
+import api from '../api/api';
 
 function HomePage() {
   const { user } = useAuth();
@@ -13,11 +14,11 @@ function HomePage() {
   
 
   useEffect(() => {
-    const API_URL = process.env.REACT_APP_API_URL;
+    
     console.log("🌍 NODE_ENV:", process.env.NODE_ENV);
     console.log("🛰️ API base URL:", process.env.REACT_APP_API_URL);
     console.log("🔎 All env vars:", process.env); // Debugging line
-    axios.get(`${API_URL}/api/v1/services`)
+    api.get("/api/v1/services")
       .then(res => setServices(res.data));
   }, []);
 

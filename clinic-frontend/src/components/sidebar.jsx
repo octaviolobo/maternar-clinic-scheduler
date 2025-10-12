@@ -2,6 +2,7 @@ import './sidebar.css';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import useAuth from '../hooks/useAuth';
+import logo from './maternar-transparente.png';
 
 function Sidebar() {
   const navigate = useNavigate();
@@ -22,8 +23,7 @@ function Sidebar() {
       <aside className={`main-sidebar ${isOpen ? 'open' : ''}`}>
         <div className="sidebar-header"> 
           <div className="sidebar-logo" onClick={() => navigate('/')}> 
-            <span className="logo-box">M</span>
-            <span className="sidebar-title">Maternar</span>
+            <img src={logo} alt="Maternar Logo" className="logo-image" />
           </div>
           <button className="toggle-btn internal" onClick={() => setIsOpen(false)}>×</button>
         </div>  
@@ -34,6 +34,7 @@ function Sidebar() {
           )}
           
           <button onClick={() => navigate('/book-appointment')}>Agendar Consulta</button>
+          <button onClick={() => navigate('/')}>Home</button>
           {user && user.user_type === 'admin' && (
             <button onClick={() => navigate('/admin/appointments')}>Aprovar Consultas</button>
           )}

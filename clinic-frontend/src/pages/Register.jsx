@@ -9,7 +9,7 @@ const RegisterPage = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
-    const API_URL = process.env.REACT_APP_API_URL;
+    
 
     const handleRegister = async () => {
         if (password !== confirmPassword) {
@@ -17,6 +17,7 @@ const RegisterPage = () => {
             return;
         }
         try {
+            const API_URL = process.env.REACT_APP_API_URL;
             await axios.post(`${API_URL}/api/v1/auth/register`, {
                 first_name: firstName,
                 last_name: lastName,

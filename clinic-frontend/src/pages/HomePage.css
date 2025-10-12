@@ -6,6 +6,7 @@
   box-shadow: 0 6px 32px rgba(0,0,0,0.10);
   padding: 32px 40px;
   font-family: 'Inter', Arial, sans-serif;
+  
 }
 
 .home-container.with-navbar {
@@ -85,6 +86,7 @@
   display: flex;
   gap: 18px;
   flex-wrap: wrap;
+
 }
 
 .home-service-card {
@@ -96,6 +98,7 @@
   box-shadow: 0 2px 8px rgba(211, 175, 55, 0.06);
   color: #22223b;
   margin-bottom: 12px;
+  
 }
 
 .service-title {
@@ -120,4 +123,28 @@
   padding: 14px 18px;
   color: #22223b;
   font-size: 1rem;
+}
+@media (max-width: 600px) {
+  .home-container {
+    margin: 20px;
+    padding: 24px;
+  }
+
+  .home-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .home-welcome {
+    font-size: 1.2rem;
+  }
+
+  .home-actions {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .home-service-card {
+    min-width: 100%;
+    
+  }
 }
