@@ -10,7 +10,7 @@ function AdminAppointmentsPage() {
   const [loading, setLoading] = useState(true);
   const API_URL = process.env.REACT_APP_API_URL;
 
-  // Fetch guest appointments 00
+  // Fetch pending appointments
   useEffect(() => {
     const API_URL = process.env.REACT_APP_API_URL;
     if (!user || user.user_type !== 'admin') return;
@@ -19,41 +19,49 @@ function AdminAppointmentsPage() {
       return;
     }
 
+    let cancelled = false;
     const token = localStorage.getItem('token');
 
-    
     axios.get(`${API_URL}/api/v1/appointments`, {
       headers: { Authorization: `Bearer ${token}` }
     })
       .then(res => {
+        if (cancelled) return;
         setAppointments(res.data.filter(appt => appt.status === 'pending'));
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch(() => { if (!cancelled) setLoading(false); });
+
+    return () => { cancelled = true; };
   }, [user]);
 
   const handleApprove = async (appointment_id) => {
+    if (!window.confirm('Aprovar esta consulta?')) return;
     const token = localStorage.getItem('token');
-    await axios.put(`${API_URL}/api/v1/appointments/${appointment_id}`, {
-      status: 'confirmed'
-    }, {
-      headers: { Authorization: `Bearer ${token}` }
-    });
-    setAppointments(appointments.filter(a => a.appointment_id !== appointment_id));
-    alert('Consulta aprovada e email enviado!');
+    try {
+      await axios.put(`${API_URL}/api/v1/appointments/${appointment_id}`, {
+        status: 'confirmed'
+      }, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setAppointments(prev => prev.filter(a => a.appointment_id !== appointment_id));
+      alert('Consulta aprovada e email enviado!');
+    } catch (err) {
+      alert('Erro ao aprovar consulta.');
+    }
   };
   const handleCancel = async (appointment_id) => {
-  if (!window.confirm('Tem certeza que deseja cancelar esta consulta?')) return;
-  const token = localStorage.getItem('token');
-  try {
-    await axios.delete(`${API_URL}/api/v1/appointments/${appointment_id}`, {
-      headers: { Authorization: `Bearer ${token}` }
-    });
-    setAppointments(appointments.filter(a => a.appointment_id !== appointment_id));
-  } catch (err) {
-    alert('Erro ao cancelar consulta.');
-  }
-};
+    if (!window.confirm('Tem certeza que deseja cancelar esta consulta?')) return;
+    const token = localStorage.getItem('token');
+    try {
+      await axios.delete(`${API_URL}/api/v1/appointments/${appointment_id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setAppointments(prev => prev.filter(a => a.appointment_id !== appointment_id));
+    } catch (err) {
+      alert('Erro ao cancelar consulta.');
+    }
+  };
 
   if (!user || user.user_type !== 'admin') return <div>Sem permissão.</div>;
   if (loading) return <div className="appointments-container">Carregando consultas...</div>;

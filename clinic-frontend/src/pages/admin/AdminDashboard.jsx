@@ -19,33 +19,45 @@ function AdminDashboard() {
   useEffect(() => {
     if (user && user.user_type !== 'admin') {
       navigate('/login');
+      return;
     }
-    if (user && user.user_type === 'admin') {
-      const token = localStorage.getItem('token');
-      const API_URL = process.env.REACT_APP_API_URL;
-      axios.get(`${API_URL}/api/v1/users`, {
-        headers: { Authorization: `Bearer ${token}` }
-      }).then(res => {
-        const doctors = res.data.filter(u => u.user_type === 'doctor');
-        const mappedResources = doctors.map(doc => ({
-          id: doc.user_id.toString(),
-          title: `${doc.first_name} ${doc.last_name}`,
-          specialty: doc.specialty
-        }));
-        setResources(mappedResources);
-      });
-      axios.get(`${API_URL}/api/v1/appoitments`, {
-        headers: { Authorization: `Bearer ${token}` }
-      }).then(res => {
-        // FullCalendar expects events as { title, date }
-        const mapped = res.data.map(appt => ({
-          title: `Paciente: ${appt.patient_name} | Serviço: ${appt.service_name}`,
-          date: appt.appointment_time, // should be ISO string or Date
-          resourceId: appt.doctor_id.toString(),
-        }));
-        setEvents(mapped);
-      });
-    }
+    if (!user || user.user_type !== 'admin') return;
+
+    let cancelled = false;
+    const token = localStorage.getItem('token');
+    const API_URL = process.env.REACT_APP_API_URL;
+
+    axios.get(`${API_URL}/api/v1/users`, {
+      headers: { Authorization: `Bearer ${token}` }
+    }).then(res => {
+      if (cancelled) return;
+      const doctors = res.data.filter(u => u.user_type === 'doctor');
+      const mappedResources = doctors.map(doc => ({
+        id: doc.user_id.toString(),
+        title: `${doc.first_name} ${doc.last_name}`,
+        specialty: doc.specialty
+      }));
+      setResources(mappedResources);
+    }).catch(err => {
+      if (!cancelled) console.error('Erro ao carregar médicos:', err);
+    });
+
+    axios.get(`${API_URL}/api/v1/appointments`, {
+      headers: { Authorization: `Bearer ${token}` }
+    }).then(res => {
+      if (cancelled) return;
+      // FullCalendar expects events as { title, date }
+      const mapped = res.data.map(appt => ({
+        title: `Paciente: ${appt.patient_name} | Serviço: ${appt.service_name}`,
+        date: appt.appointment_time, // should be ISO string or Date
+        resourceId: appt.doctor_id != null ? appt.doctor_id.toString() : undefined,
+      }));
+      setEvents(mapped);
+    }).catch(err => {
+      if (!cancelled) console.error('Erro ao carregar consultas:', err);
+    });
+
+    return () => { cancelled = true; };
   }, [user, navigate]);
 
   if (!user) {

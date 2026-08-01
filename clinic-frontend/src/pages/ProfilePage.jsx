@@ -3,11 +3,18 @@ import { useNavigate } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
 
 function ProfilePage() {
-    const { user, logout } = useAuth();
+    const { user, loading, logout } = useAuth();
     const navigate = useNavigate();
 
-    if (!user) {
+    // With ProtectedRoute in place, `user` should be set by the time
+    // we render — but keep a safety branch so this component still
+    // behaves if used elsewhere. `loading` distinguishes "still
+    // fetching" from "definitely not logged in".
+    if (loading) {
         return <div>Loading...</div>;
+    }
+    if (!user) {
+        return <div>Não autenticado</div>;
     }
     
     const initials = (user.first_name && user.last_name)

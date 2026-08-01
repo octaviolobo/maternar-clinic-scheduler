@@ -1,26 +1,44 @@
 import { useState } from 'react';
 import axios from 'axios';
 import Sidebar from '../../components/sidebar';
+import useAuth from '../../hooks/useAuth';
 import '../../pages/AppointmentsPage.css';
 
 function AdminServicesPage() {
+  const { user } = useAuth();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
   const [duration, setDuration] = useState('');
   const [msg, setMsg] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const API_URL = process.env.REACT_APP_API_URL;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMsg('');
+    if (!name.trim() || !description.trim() || price === '' || duration === '') {
+      setMsg('Preencha todos os campos.');
+      return;
+    }
+    const priceNum = parseFloat(price);
+    const durationNum = parseInt(duration, 10);
+    if (isNaN(priceNum) || priceNum < 0) {
+      setMsg('Preço inválido.');
+      return;
+    }
+    if (isNaN(durationNum) || durationNum <= 0) {
+      setMsg('Duração inválida.');
+      return;
+    }
     const token = localStorage.getItem('token');
+    setSubmitting(true);
     try {
       await axios.post(`${API_URL}/api/v1/services`, {
         name,
         description,
-        price,
-        duration_minutes: duration
+        price: priceNum,
+        duration_minutes: durationNum
       }, {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -30,9 +48,15 @@ function AdminServicesPage() {
       setPrice('');
       setDuration('');
     } catch (err) {
-      setMsg('Erro ao cadastrar serviço.');
+      const apiMsg = err && err.response && err.response.data && (err.response.data.message || err.response.data.error);
+      setMsg(apiMsg ? `Erro ao cadastrar serviço: ${apiMsg}` : 'Erro ao cadastrar serviço.');
+    } finally {
+      setSubmitting(false);
     }
   };
+
+  if (!user) return <div>Carregando...</div>;
+  if (user.user_type !== 'admin') return <div>Sem permissão.</div>;
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh' }}>
@@ -86,7 +110,9 @@ function AdminServicesPage() {
               style={{ width: '100%', marginBottom: 12 }}
             />
           </div>
-          <button type="submit">Cadastrar Serviço</button>
+          <button type="submit" disabled={submitting}>
+            {submitting ? 'Cadastrando...' : 'Cadastrar Serviço'}
+          </button>
           {msg && (
             <div className="book-appointment-msg" style={{ color: msg.includes('sucesso') ? '#2e7d32' : '#b71c1c' }}>
               {msg}

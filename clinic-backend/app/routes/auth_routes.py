@@ -1,4 +1,5 @@
-from flask import request, jsonify, Blueprint
+from flask import request, jsonify, Blueprint, current_app
+from sqlalchemy.exc import IntegrityError
 from app.models.models import Users,db
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_jwt_extended import create_access_token, get_jwt, jwt_required, get_jwt_identity
@@ -33,8 +34,13 @@ def register():
         db.session.add(new_user)
         db.session.commit()
         return jsonify({"message": "User registered successfully"}), 201
-    except Exception as e:
-        return jsonify({"message": str(e)}), 500 
+    except IntegrityError:
+        db.session.rollback()
+        return jsonify({"message": "User already exists"}), 409
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception("Registration failed")
+        return jsonify({"message": "Registration failed"}), 500
     
 @auth.route('/login', methods=['POST'])
 def login():

@@ -13,11 +13,13 @@ function AppointmentsPage() {
   useEffect(() => {
     const API_URL = process.env.REACT_APP_API_URL;
     if (!user) return;
+    let cancelled = false;
     const token = localStorage.getItem('token');
     axios.get(`${API_URL}/api/v1/appointments`, {
       headers: { Authorization: `Bearer ${token}` }
     })
       .then(res => {
+        if (cancelled) return;
         // Filter appointments for this user (as patient)
         const userAppointments = res.data.filter(
           appt => appt.patient_id === user.user_id
@@ -25,7 +27,8 @@ function AppointmentsPage() {
         setAppointments(userAppointments);
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, [user]);
 
   const handleCancel = async (appointment_id) => {
@@ -36,7 +39,7 @@ function AppointmentsPage() {
       await axios.delete(`${API_URL}/api/v1/appointments/${appointment_id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      setAppointments(appointments.filter(a => a.appointment_id !== appointment_id));
+      setAppointments(prev => prev.filter(a => a.appointment_id !== appointment_id));
     } catch (err) {
       alert('Erro ao cancelar consulta.');
     }

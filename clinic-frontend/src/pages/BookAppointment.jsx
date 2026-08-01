@@ -19,20 +19,30 @@ function BookAppointment() {
   
 
   useEffect(() => {
+    if (!user) return;
     const API_URL = process.env.REACT_APP_API_URL;
     const token = localStorage.getItem('token');
+    let cancelled = false;
+
     axios.get(`${API_URL}/api/v1/services`, {
       headers: { Authorization: `Bearer ${token}` }
-    }).then(res => setServices(res.data));
+    })
+      .then(res => { if (!cancelled) setServices(res.data); })
+      .catch(err => { if (!cancelled) console.error('Erro ao carregar serviços:', err); });
 
     axios.get(`${API_URL}/api/v1/users`, {
       headers: { Authorization: `Bearer ${token}` }
-    }).then(res => {
-      setDoctors(res.data.filter(u => u.user_type === 'doctor'));
-      if (user && user.user_type === 'admin') {
-        setPatients(res.data.filter(u => u.user_type === 'patient'));
-      }
-    });
+    })
+      .then(res => {
+        if (cancelled) return;
+        setDoctors(res.data.filter(u => u.user_type === 'doctor'));
+        if (user.user_type === 'admin') {
+          setPatients(res.data.filter(u => u.user_type === 'patient'));
+        }
+      })
+      .catch(err => { if (!cancelled) console.error('Erro ao carregar usuários:', err); });
+
+    return () => { cancelled = true; };
   }, [user]);
 
   const handleBook = async (e) => {
@@ -40,6 +50,16 @@ function BookAppointment() {
     setMsg('');
     if (!serviceId || !doctorId || !date || (user.user_type === 'admin' && !patientId)) {
       setMsg('Preencha todos os campos obrigatórios.');
+      return;
+    }
+    // Prevent booking in the past
+    const selected = new Date(date);
+    if (isNaN(selected.getTime())) {
+      setMsg('Data/hora inválida.');
+      return;
+    }
+    if (selected.getTime() <= Date.now()) {
+      setMsg('A data selecionada deve ser no futuro.');
       return;
     }
     const token = localStorage.getItem('token');
@@ -62,9 +82,17 @@ function BookAppointment() {
       setDate('');
       setNotes('');
     } catch (err) {
-      setMsg('Erro ao marcar consulta.');
+      const apiMsg = err && err.response && err.response.data && (err.response.data.message || err.response.data.error);
+      setMsg(apiMsg ? `Erro ao marcar consulta: ${apiMsg}` : 'Erro ao marcar consulta.');
     }
   };
+
+  // For datetime-local min attribute (prevents past selection in most browsers)
+  const nowLocalMin = (() => {
+    const d = new Date();
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().slice(0, 16);
+  })();
 
   if (!user) return <div className="book-appointment-container">Carregando...</div>;
 
@@ -105,6 +133,7 @@ function BookAppointment() {
         <input
           type="datetime-local"
           value={date}
+          min={nowLocalMin}
           onChange={e => setDate(e.target.value)}
           required
         />
