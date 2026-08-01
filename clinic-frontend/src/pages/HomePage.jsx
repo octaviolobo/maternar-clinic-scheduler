@@ -14,12 +14,11 @@ function HomePage() {
   
 
   useEffect(() => {
-    
-    console.log("🌍 NODE_ENV:", process.env.NODE_ENV);
-    console.log("🛰️ API base URL:", process.env.REACT_APP_API_URL);
-    console.log("🔎 All env vars:", process.env); // Debugging line
+    let cancelled = false;
     api.get("/api/v1/services")
-      .then(res => setServices(res.data));
+      .then(res => { if (!cancelled) setServices(res.data); })
+      .catch(err => { if (!cancelled) console.error('Erro ao carregar serviços:', err); });
+    return () => { cancelled = true; };
   }, []);
 
   const handleBookClick = () => {

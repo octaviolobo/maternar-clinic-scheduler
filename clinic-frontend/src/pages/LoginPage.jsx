@@ -1,22 +1,36 @@
-import './LoginPage.css'; 
+import './LoginPage.css';
 import { useState } from 'react';
-import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import api from '../api/api';
 
 const LoginPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
   const navigate = useNavigate();
-  
 
-  const handleLogin = async () => {
+  const handleLogin = async (e) => {
+    // Wrapped in a <form> so Enter submits; must preventDefault
+    // to stop the browser from doing a full-page GET reload.
+    if (e && e.preventDefault) e.preventDefault();
+    if (submitting) return;
+    if (!email.trim() || !password) {
+      setError('Por favor preencha email e senha');
+      return;
+    }
+    setError('');
+    setSubmitting(true);
     try {
-      const API_URL = process.env.REACT_APP_API_URL;
-      const res = await axios.post(`${API_URL}/api/v1/auth/login`, { email, password });
+      const res = await api.post('/api/v1/auth/login', { email, password });
       localStorage.setItem('token', res.data.access_token);
       window.location.href = '/me';
     } catch (err) {
-      alert('Login failed');
+      const msg =
+        (err.response && err.response.data && err.response.data.message) ||
+        'Login failed';
+      setError(msg);
+      setSubmitting(false);
     }
   };
 
@@ -29,33 +43,45 @@ const LoginPage = () => {
       <p className="login-subtitle">Por favor insira seus dados</p>
       <h2 className="login-title">Login</h2>
 
-      <input
-        className="login-input"
-        placeholder="Email"
-        value={email}
-        onChange={e => setEmail(e.target.value)}
-      />
-      <input
-        className="login-input"
-        placeholder="Senha"
-        type="password"
-        value={password}
-        onChange={e => setPassword(e.target.value)}
-      />
-      <button className="login-btn" onClick={handleLogin}>
-        Login
-      </button>
+      <form onSubmit={handleLogin}>
+        <input
+          className="login-input"
+          placeholder="Email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={e => setEmail(e.target.value)}
+        />
+        <input
+          className="login-input"
+          placeholder="Senha"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={e => setPassword(e.target.value)}
+        />
+        {error && (
+          <p className="login-error" style={{ color: '#c0392b', marginBottom: 12 }}>
+            {error}
+          </p>
+        )}
+        <button className="login-btn" type="submit" disabled={submitting}>
+          {submitting ? 'Entrando...' : 'Login'}
+        </button>
+      </form>
 
       <div className="login-links">
         <button
           className="forgot-btn"
-          onClick={() => window.location.href = '/forgot-password'}
+          type="button"
+          onClick={() => navigate('/forgot-password')}
         >
           Esqueceu a senha?
         </button>
         <button
           className="register-btn"
-          onClick={() => window.location.href = '/register'}
+          type="button"
+          onClick={() => navigate('/register')}
         >
           Registrar
         </button>

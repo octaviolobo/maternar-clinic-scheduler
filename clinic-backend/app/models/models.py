@@ -56,10 +56,10 @@ class Appointment(db.Model):
     __tablename__ = 'appointments'
 
     appointment_id = db.Column(db.Integer, primary_key=True)
-    patient_id = db.Column(db.Integer, ForeignKey('users.user_id'), nullable=False)
-    doctor_id = db.Column(db.Integer, ForeignKey('users.user_id'), nullable=False)
-    service_id = db.Column(db.Integer, ForeignKey('services.service_id'), nullable=False)
-    appointment_time = db.Column(db.DateTime, nullable=False)
+    patient_id = db.Column(db.Integer, ForeignKey('users.user_id'), nullable=False, index=True)
+    doctor_id = db.Column(db.Integer, ForeignKey('users.user_id'), nullable=False, index=True)
+    service_id = db.Column(db.Integer, ForeignKey('services.service_id'), nullable=False, index=True)
+    appointment_time = db.Column(db.DateTime, nullable=False, index=True)
     status = db.Column(appointment_status_enum, default='pending')
     notes = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
@@ -73,7 +73,7 @@ class Availability(db.Model):
     __tablename__ = 'availability'
 
     availability_id = db.Column(db.Integer, primary_key=True)
-    doctor_id = db.Column(db.Integer, ForeignKey('users.user_id'), nullable=False)
+    doctor_id = db.Column(db.Integer, ForeignKey('users.user_id'), nullable=False, index=True)
     start_time = db.Column(db.DateTime, nullable=False)
     end_time = db.Column(db.DateTime, nullable=False)
     is_recurring = db.Column(db.Boolean, default=False)
@@ -89,9 +89,9 @@ class GuestAppointment(db.Model):
     guest_name = db.Column(db.String(100), nullable=False)
     guest_email = db.Column(db.String(120), nullable=False)
     guest_phone = db.Column(db.String(20))
-    service_id = db.Column(db.Integer, ForeignKey('services.service_id'), nullable=False)
-    doctor_id = db.Column(db.Integer, ForeignKey('users.user_id'), nullable=False)
-    appointment_time = db.Column(db.DateTime, nullable=False)
+    service_id = db.Column(db.Integer, ForeignKey('services.service_id'), nullable=False, index=True)
+    doctor_id = db.Column(db.Integer, ForeignKey('users.user_id'), nullable=False, index=True)
+    appointment_time = db.Column(db.DateTime, nullable=False, index=True)
     status = db.Column(appointment_status_enum, default='pending')
     notes = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
@@ -104,7 +104,7 @@ class DoctorSpecialty(db.Model):
     __tablename__ = 'doctor_specialties'
 
     doctor_id = db.Column(db.Integer, ForeignKey('users.user_id'), primary_key=True)
-    specialty_id = db.Column(db.Integer, ForeignKey('specialties.specialty_id'), primary_key=True)
+    specialty_id = db.Column(db.Integer, ForeignKey('specialties.specialty_id'), primary_key=True, index=True)
 
     doctor = relationship('Users', back_populates='doctor_specialties')
     specialty = relationship('Specialty', back_populates='doctor_specialties')
